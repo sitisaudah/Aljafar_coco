@@ -1,12 +1,16 @@
 /**
  * Akses environment variables yang terpusat & type-safe.
  *
- * Catatan: variabel NEXT_PUBLIC_* harus dirujuk secara statis
- * (process.env.NEXT_PUBLIC_XXX) agar dapat di-inline oleh Next.js ke bundle client.
+ * Catatan:
+ * - Variabel NEXT_PUBLIC_* dirujuk secara statis agar di-inline oleh Next.js ke client.
+ * - Mendukung NEXT_PUBLIC_SUPABASE_ANON_KEY maupun NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.
+ * - JANGAN pernah menambahkan SUPABASE_SERVICE_ROLE_KEY di sini atau mengekspornya ke browser.
  */
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseAnonKey =
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 

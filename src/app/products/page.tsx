@@ -7,21 +7,14 @@ import { SectionHeading } from "@/components/common/section-heading";
 import { ProductCatalogClient } from "@/components/product/product-catalog-client";
 import { ProductGridSkeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/constants/routes";
-import { fetchCategories } from "@/features/categories/services/category-service";
-import { fetchProducts } from "@/features/products/services/product-service";
 
 export const metadata: Metadata = {
   title: "Katalog Produk",
   description:
-    "Jelajahi produk Virgin Coconut Oil (VCO) Aljafar Coco. Cari, filter kategori dan ukuran kemasan dengan mudah.",
+    "Jelajahi produk Virgin Coconut Oil (VCO) Aljafar Coco langsung dari database. Cari, filter kategori, urutkan harga, dan pilih ukuran kemasan.",
 };
 
-export default async function ProductsPage() {
-  const [products, categories] = await Promise.all([
-    fetchProducts(),
-    fetchCategories(),
-  ]);
-
+export default function ProductsPage() {
   return (
     <main className="flex-1 py-12 lg:py-16">
       <Container className="space-y-8">
@@ -32,11 +25,11 @@ export default async function ProductsPage() {
         <SectionHeading
           eyebrow="Katalog Aljafar Coco"
           title="Produk Virgin Coconut Oil"
-          description="Temukan kemasan Aljafar Coco VCO yang sesuai kebutuhan Anda. Harga dan stok resmi akan ditampilkan setelah sinkronisasi data toko."
+          description="Temukan kemasan Aljafar Coco VCO dengan harga dan ketersediaan stok terkini."
         />
 
         <Suspense fallback={<ProductGridSkeleton count={3} />}>
-          <ProductCatalogClient products={products} categories={categories} />
+          <ProductCatalogClient />
         </Suspense>
       </Container>
     </main>

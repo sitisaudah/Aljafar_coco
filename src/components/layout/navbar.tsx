@@ -10,6 +10,7 @@ import { Container } from "@/components/common/container";
 import { SearchBar } from "@/components/common/search-bar";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { MAIN_NAV, ROUTES } from "@/constants/routes";
+import { useCartQuery } from "@/hooks/queries/use-cart-query";
 import { cn } from "@/lib/utils/cn";
 
 export function Navbar() {
@@ -18,6 +19,8 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [keyword, setKeyword] = useState("");
+  const { data: cart } = useCartQuery();
+  const cartCount = cart?.totalQuantity ?? 0;
 
   const handleSearchSubmit = (value: string) => {
     const trimmed = value.trim();
@@ -106,11 +109,16 @@ export function Navbar() {
                 href={ROUTES.cart}
                 aria-label="Keranjang belanja"
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-beige/50 hover:text-olive",
+                  "relative flex size-10 items-center justify-center rounded-full text-ink transition-colors hover:bg-beige/50 hover:text-olive",
                   pathname === ROUTES.cart && "bg-olive/10 text-olive",
                 )}
               >
                 <ShoppingBag className="size-[18px]" aria-hidden />
+                {cartCount > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-olive px-1 text-[10px] font-semibold text-white">
+                    {cartCount > 99 ? "99+" : cartCount}
+                  </span>
+                )}
               </Link>
 
               <button

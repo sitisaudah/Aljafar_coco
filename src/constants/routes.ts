@@ -13,6 +13,13 @@ export const ROUTES = {
   checkout: "/checkout",
   account: "/account",
   orders: "/orders",
+  orderDetail: (id: string) => `/orders/${id}`,
+  login: "/login",
+  register: "/register",
+  forgotPassword: "/forgot-password",
+  resetPassword: "/reset-password",
+  authCallback: "/auth/callback",
+  admin: "/admin",
 } as const;
 
 export interface NavItem {

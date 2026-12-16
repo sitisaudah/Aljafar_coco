@@ -1,21 +1,42 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+"use client";
+
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 
 import { fetchCategories } from "@/features/categories/services/category-service";
-import { fetchProducts } from "@/features/products/services/product-service";
+import {
+  fetchProductDetailBySlug,
+  fetchProductsCatalog,
+  type CatalogQueryParams,
+} from "@/features/products/services/product-service";
 import { queryKeys } from "@/lib/tanstack-query/query-keys";
 
-export const productsQueryOptions = queryOptions({
-  queryKey: queryKeys.products.list(),
-  queryFn: fetchProducts,
-});
+export function productsCatalogQueryOptions(params: CatalogQueryParams) {
+  return queryOptions({
+    queryKey: queryKeys.products.list(params as Record<string, unknown>),
+    queryFn: () => fetchProductsCatalog(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function productDetailQueryOptions(slug: string) {
+  return queryOptions({
+    queryKey: queryKeys.products.detail(slug),
+    queryFn: () => fetchProductDetailBySlug(slug),
+    enabled: Boolean(slug),
+  });
+}
 
 export const categoriesQueryOptions = queryOptions({
   queryKey: queryKeys.categories.all,
   queryFn: fetchCategories,
 });
 
-export function useProductsQuery() {
-  return useQuery(productsQueryOptions);
+export function useProductsCatalogQuery(params: CatalogQueryParams) {
+  return useQuery(productsCatalogQueryOptions(params));
+}
+
+export function useProductDetailQuery(slug: string) {
+  return useQuery(productDetailQueryOptions(slug));
 }
 
 export function useCategoriesQuery() {

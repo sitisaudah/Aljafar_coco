@@ -1,10 +1,31 @@
+import { isSupabaseConfigured } from "@/lib/env";
+import { createClient } from "@/lib/supabase/client";
 import type { Category } from "@/types/category";
 
 import { CATEGORIES } from "../data/categories";
 
-/** Layer akses data kategori. Nantinya diganti query Supabase. */
+/** Mengambil kategori aktif dari Supabase (browser/client). */
 export async function fetchCategories(): Promise<Category[]> {
-  return CATEGORIES;
+  if (!isSupabaseConfigured) {
+    return CATEGORIES;
+  }
+
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("categories")
+    .select("slug, name, description")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data ?? []).map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    description: row.description ?? "",
+  }));
 }
 
 export function getCategoryName(slug: string): string {
