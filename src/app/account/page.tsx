@@ -25,7 +25,7 @@ export default function AccountPage() {
         <SectionHeading
           eyebrow="Akun Pelanggan"
           title="Akun Saya"
-          description="Kelola data profil, pantau role akun, dan akses riwayat pesanan Aljafar Coco Anda."
+          description="Kelola data profil dan akses riwayat pesanan Aljafar Coco Anda."
         />
 
         <AccountClient />

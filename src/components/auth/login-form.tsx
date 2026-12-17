@@ -1,6 +1,6 @@
 "use client";
 
-import { LogIn } from "lucide-react";
+import { AlertCircle, Loader2, LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -8,6 +8,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { mapAuthErrorMessage } from "@/features/auth/utils/auth-error-messages";
 import { useLoginMutation } from "@/hooks/mutations/use-auth-mutations";
 import { loginSchema } from "@/lib/validations/auth";
 
@@ -31,9 +32,25 @@ export function LoginForm() {
     event.preventDefault();
     setFormError(null);
 
-    const parsed = loginSchema.safeParse({ email, password });
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      setFormError("Email dan kata sandi wajib diisi.");
+      return;
+    }
+
+    const parsed = loginSchema.safeParse({ email: trimmedEmail, password });
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Data tidak valid.");
+      const issue = parsed.error.issues[0];
+      if (issue?.path[0] === "email") {
+        setFormError(
+          "Format email belum valid. Silakan masukkan alamat email yang benar.",
+        );
+      } else {
+        setFormError(
+          issue?.message ??
+            "Email atau kata sandi yang kamu masukkan belum tepat. Silakan periksa kembali dan coba lagi.",
+        );
+      }
       return;
     }
 
@@ -48,19 +65,20 @@ export function LoginForm() {
         router.refresh();
       },
       onError: (error) => {
-        setFormError(error.message);
+        setFormError(mapAuthErrorMessage(error, "login"));
       },
     });
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-700 sm:text-sm"
         >
-          {formError}
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{formError}</span>
         </div>
       )}
 
@@ -69,16 +87,20 @@ export function LoginForm() {
         <input
           type="email"
           autoComplete="email"
+          inputMode="email"
           required
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            if (formError) setFormError(null);
+          }}
           placeholder="nama@email.com"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
       <div className="space-y-1.5 text-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <label htmlFor="login-password" className="font-medium text-ink">
             Kata Sandi
           </label>
@@ -95,9 +117,12 @@ export function LoginForm() {
           autoComplete="current-password"
           required
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            if (formError) setFormError(null);
+          }}
           placeholder="Masukkan kata sandi"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </div>
 
@@ -106,10 +131,14 @@ export function LoginForm() {
         variant="primary"
         size="lg"
         disabled={loginMutation.isPending}
-        className="w-full"
+        className="min-h-[50px] w-full text-base font-semibold sm:text-sm"
       >
-        <LogIn className="size-4" aria-hidden />
-        {loginMutation.isPending ? "Memproses..." : "Masuk"}
+        {loginMutation.isPending ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+        ) : (
+          <LogIn className="size-4" aria-hidden />
+        )}
+        <span>{loginMutation.isPending ? "Memproses..." : "Masuk"}</span>
       </Button>
     </form>
   );

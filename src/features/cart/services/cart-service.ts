@@ -211,7 +211,7 @@ export async function addToCart({
     .maybeSingle();
 
   if (variantError || !variant || !variant.is_active) {
-    throw new Error("Varian produk tidak ditemukan atau sudah tidak aktif.");
+    throw new Error("Maaf, produk sedang tidak tersedia.");
   }
 
   const { data: existingItem } = await supabase
@@ -224,7 +224,7 @@ export async function addToCart({
   const nextQuantity = (existingItem?.quantity ?? 0) + quantity;
   if (nextQuantity > variant.stock) {
     throw new Error(
-      `Stok tidak mencukupi. Stok tersedia saat ini: ${variant.stock}.`,
+      `Jumlah pembelian melebihi stok yang tersedia (tersisa ${variant.stock} unit).`,
     );
   }
 

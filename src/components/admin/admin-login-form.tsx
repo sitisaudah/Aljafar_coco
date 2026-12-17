@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { mapAuthErrorMessage } from "@/features/auth/utils/auth-error-messages";
 import {
   fetchClientAuthState,
   logoutUser,
@@ -57,7 +58,7 @@ export function AdminLoginForm() {
         router.push(nextPath);
         router.refresh();
       },
-      onError: (err) => setFormError(err.message),
+      onError: (err) => setFormError(mapAuthErrorMessage(err, "login")),
     });
   };
 

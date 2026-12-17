@@ -21,17 +21,17 @@ export function AuthShell({
   footer,
 }: AuthShellProps) {
   return (
-    <main className="flex flex-1 items-center py-12 lg:py-16">
+    <main className="flex flex-1 items-center py-8 sm:py-14">
       <Container className="max-w-md">
-        <div className="rounded-[2rem] border border-line bg-white p-7 shadow-2xs sm:p-9">
+        <div className="rounded-3xl border border-line bg-white p-6 shadow-2xs sm:rounded-[2rem] sm:p-9">
           <div className="flex flex-col items-center text-center">
-            <Link href={ROUTES.home} className="mb-4 inline-block">
+            <Link href={ROUTES.home} className="mb-3 inline-block sm:mb-4">
               <Image
                 src="/logo/aljafar-coco-logo-transparent.png"
                 alt="Aljafar Coco"
                 width={126}
                 height={56}
-                className="h-12 w-auto object-contain"
+                className="h-11 w-auto object-contain sm:h-12"
               />
             </Link>
             <h1 className="text-2xl font-semibold text-olive sm:text-3xl">

@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
+import { mapAuthErrorMessage } from "@/features/auth/utils/auth-error-messages";
 import { useForgotPasswordMutation } from "@/hooks/mutations/use-auth-mutations";
 import { forgotPasswordSchema } from "@/lib/validations/auth";
 
@@ -25,7 +26,7 @@ export function ForgotPasswordForm() {
 
     forgotMutation.mutate(parsed.data, {
       onSuccess: () => setSent(true),
-      onError: (error) => setFormError(error.message),
+      onError: (error) => setFormError(mapAuthErrorMessage(error, "reset")),
     });
   };
 

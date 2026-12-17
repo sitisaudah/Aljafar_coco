@@ -36,10 +36,10 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 border-b border-line/80 bg-cream/90 backdrop-blur-md">
         <Container>
-          <div className="flex h-20 items-center justify-between gap-4">
+          <div className="flex h-16 items-center justify-between gap-3 sm:h-20 sm:gap-4">
             <Link
               href={ROUTES.home}
-              className="flex shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive"
+              className="flex min-w-0 shrink-0 items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-olive"
               aria-label="Aljafar Coco - Beranda"
             >
               <Image
@@ -48,7 +48,7 @@ export function Navbar() {
                 width={136}
                 height={60}
                 loading="eager"
-                className="h-12 w-auto object-contain sm:h-13"
+                className="h-10 w-auto object-contain sm:h-12"
               />
             </Link>
 

@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { mapAuthErrorMessage } from "@/features/auth/utils/auth-error-messages";
 import { useResetPasswordMutation } from "@/hooks/mutations/use-auth-mutations";
 import { resetPasswordSchema } from "@/lib/validations/auth";
 
@@ -39,7 +40,7 @@ export function ResetPasswordForm() {
         router.push(ROUTES.account);
         router.refresh();
       },
-      onError: (error) => setFormError(error.message),
+      onError: (error) => setFormError(mapAuthErrorMessage(error, "reset")),
     });
   };
 

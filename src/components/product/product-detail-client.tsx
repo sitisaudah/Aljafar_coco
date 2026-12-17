@@ -3,6 +3,7 @@
 import {
   AlertCircle,
   Check,
+  Loader2,
   MessageCircle,
   Minus,
   Package,
@@ -58,7 +59,7 @@ export function ProductDetailClient({
 
   if (isLoading && !product) {
     return (
-      <div className="grid gap-10 lg:grid-cols-12">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
         <Skeleton className="aspect-square rounded-[2rem] lg:col-span-6" />
         <div className="space-y-4 lg:col-span-6">
           <Skeleton className="h-8 w-2/3 rounded-xl" />
@@ -80,7 +81,9 @@ export function ProductDetailClient({
           Gagal memuat detail produk
         </h2>
         <p className="mt-1 text-sm text-red-700">
-          {error instanceof Error ? error.message : "Terjadi kesalahan."}
+          {error instanceof Error
+            ? "Terjadi kendala saat mengambil data produk. Silakan coba lagi."
+            : "Terjadi kesalahan."}
         </p>
         <Button
           variant="outline"
@@ -122,7 +125,8 @@ export function ProductDetailClient({
 
   const availableStock = selectedVariant?.stock ?? null;
   const maxOrderQty = availableStock !== null ? Math.max(0, availableStock) : 0;
-  const canAddToCart =
+  const isOutOfStock = availableStock !== null && availableStock <= 0;
+  const isProductAvailable =
     !product.isPlaceholder &&
     Boolean(selectedVariant) &&
     selectedVariant?.price !== null &&
@@ -135,13 +139,20 @@ export function ProductDetailClient({
   };
 
   const handleAddToCart = () => {
-    if (!selectedVariant) return;
+    if (!selectedVariant || !isProductAvailable) {
+      showToast({
+        title: "Produk tidak tersedia",
+        description: "Maaf, produk sedang tidak tersedia.",
+        variant: "warning",
+      });
+      return;
+    }
 
     if (!auth?.user) {
       showToast({
         title: "Silakan masuk terlebih dahulu",
         description:
-          "Masuk ke akun Anda untuk menyimpan produk ke keranjang belanja.",
+          "Masuk ke akun Anda untuk menambahkan produk ke keranjang belanja.",
         variant: "info",
       });
       router.push(`${ROUTES.login}?next=${ROUTES.productDetail(product.slug)}`);
@@ -151,7 +162,7 @@ export function ProductDetailClient({
     if (availableStock === null || quantity > availableStock) {
       showToast({
         title: "Stok tidak mencukupi",
-        description: `Jumlah pembelian melebihi stok tersedia (${availableStock ?? 0}).`,
+        description: "Jumlah pembelian melebihi stok yang tersedia.",
         variant: "warning",
       });
       return;
@@ -162,15 +173,24 @@ export function ProductDetailClient({
       {
         onSuccess: () => {
           showToast({
-            title: "Ditambahkan ke keranjang",
-            description: `${product.name} (${selectedVariant.label}) × ${quantity} masuk ke keranjang.`,
+            title: "Produk berhasil ditambahkan ke keranjang.",
+            description: `${product.name} (${selectedVariant.label}) × ${quantity}`,
             variant: "success",
           });
         },
         onError: (err) => {
+          const msg = err.message.toLowerCase();
+          const friendly = msg.includes("stok")
+            ? err.message
+            : msg.includes("masuk")
+              ? err.message
+              : msg.includes("tidak tersedia") || msg.includes("tidak aktif")
+                ? "Maaf, produk sedang tidak tersedia."
+                : "Gagal menambahkan produk ke keranjang. Silakan coba lagi.";
+
           showToast({
             title: "Gagal menambahkan ke keranjang",
-            description: err.message,
+            description: friendly,
             variant: "warning",
           });
         },
@@ -178,14 +198,19 @@ export function ProductDetailClient({
     );
   };
 
-  const whatsappMessage = `Halo Aljafar Coco, saya ingin menanyakan harga & ketersediaan ${product.name} ukuran ${selectedVariant?.label ?? product.packaging.netContent}.`;
+  const sizeLabel = selectedVariant?.label ?? product.packaging.netContent;
+  const priceText =
+    selectedVariant?.price !== null && selectedVariant?.price !== undefined
+      ? ` dengan harga ${formatRupiah(selectedVariant.price)}`
+      : "";
+  const whatsappMessage = `Halo Admin Aljafar Coco, saya ingin bertanya mengenai produk ${product.name} ukuran ${sizeLabel}${priceText} sebanyak ${quantity} pcs. Apakah produknya masih tersedia?`;
 
   return (
-    <div className="space-y-16">
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+    <div className="space-y-12 sm:space-y-16">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
         {/* Galeri Produk */}
-        <div className="space-y-4 lg:col-span-6">
-          <div className="relative aspect-square overflow-hidden rounded-[2rem] border border-line bg-white shadow-2xs">
+        <div className="min-w-0 space-y-3.5 lg:col-span-6">
+          <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-white shadow-2xs sm:rounded-[2rem]">
             {activeImage && (
               <Image
                 src={activeImage.src}
@@ -197,14 +222,14 @@ export function ProductDetailClient({
               />
             )}
             {product.isPlaceholder && (
-              <span className="absolute top-4 left-4 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-medium text-cream">
+              <span className="absolute top-3 left-3 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-medium text-cream sm:top-4 sm:left-4">
                 Placeholder Visual
               </span>
             )}
           </div>
 
           {product.images.length > 1 && (
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
               {product.images.map((image, index) => (
                 <button
                   key={`${image.src}-${index}`}
@@ -212,7 +237,7 @@ export function ProductDetailClient({
                   onClick={() => setActiveImageIndex(index)}
                   aria-label={`Lihat gambar ${index + 1}: ${image.alt}`}
                   className={cn(
-                    "relative aspect-square cursor-pointer overflow-hidden rounded-2xl border-2 bg-white transition-all",
+                    "relative aspect-square cursor-pointer overflow-hidden rounded-xl border-2 bg-white transition-all sm:rounded-2xl",
                     activeImageIndex === index
                       ? "border-olive ring-2 ring-olive/20"
                       : "border-line hover:border-leaf",
@@ -232,12 +257,12 @@ export function ProductDetailClient({
         </div>
 
         {/* Detail & Aksi */}
-        <div className="space-y-6 lg:col-span-6">
-          <div className="space-y-2">
+        <div className="min-w-0 space-y-6 lg:col-span-6">
+          <div className="space-y-2.5">
             <p className="text-xs font-semibold tracking-[0.2em] text-leaf uppercase">
               {product.categoryName ?? getCategoryName(product.categorySlug)}
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight text-olive sm:text-4xl">
+            <h1 className="text-2xl leading-tight font-semibold tracking-tight text-olive sm:text-4xl">
               {product.name}
             </h1>
             <p className="text-sm leading-relaxed text-ink-muted sm:text-base">
@@ -246,13 +271,13 @@ export function ProductDetailClient({
           </div>
 
           {/* Harga & Stok */}
-          <div className="rounded-2xl border border-line bg-white p-5">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-ink-muted uppercase">
+                <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">
                   Harga
                 </p>
-                <p className="mt-1 font-display text-2xl font-semibold text-olive">
+                <p className="mt-1 font-display text-2xl font-semibold text-olive sm:text-3xl">
                   {selectedVariant?.price !== null &&
                   selectedVariant?.price !== undefined
                     ? formatRupiah(selectedVariant.price)
@@ -260,15 +285,20 @@ export function ProductDetailClient({
                 </p>
               </div>
               <div className="text-left sm:text-right">
-                <p className="text-xs font-medium text-ink-muted uppercase">
+                <p className="text-xs font-medium tracking-wide text-ink-muted uppercase">
                   Status Stok
                 </p>
-                <p className="mt-1 text-sm font-medium text-ink">
+                <p
+                  className={cn(
+                    "mt-1 text-sm font-semibold",
+                    isOutOfStock ? "text-red-600" : "text-ink",
+                  )}
+                >
                   {availableStock !== null
                     ? availableStock > 0
                       ? `Tersedia (${availableStock} unit)`
                       : "Stok habis"
-                    : "Konfirmasi ketersediaan via WhatsApp"}
+                    : "Konfirmasi via WhatsApp"}
                 </p>
               </div>
             </div>
@@ -289,7 +319,7 @@ export function ProductDetailClient({
                       type="button"
                       onClick={() => handleVariantChange(variant.id)}
                       className={cn(
-                        "cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-all",
+                        "min-h-11 cursor-pointer rounded-full border px-5 py-2.5 text-sm font-medium transition-all active:scale-[0.98]",
                         isSelected
                           ? "border-olive bg-olive text-white shadow-2xs"
                           : "border-line bg-white text-ink hover:border-olive/50",
@@ -304,32 +334,41 @@ export function ProductDetailClient({
           )}
 
           {/* Jumlah Pembelian (divalidasi terhadap stok) */}
-          {canAddToCart && (
+          {isProductAvailable && (
             <div className="space-y-2.5">
               <p className="text-xs font-semibold tracking-wider text-ink-muted uppercase">
                 Jumlah Pembelian
               </p>
-              <div className="inline-flex items-center rounded-full border border-line bg-white p-1">
+              <div className="inline-flex items-center rounded-full border border-line bg-white p-1.5">
                 <button
                   type="button"
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((prev) => Math.max(1, prev - 1))}
                   aria-label="Kurangi jumlah"
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-cream disabled:opacity-40"
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-cream active:bg-beige/60 disabled:opacity-40"
                 >
                   <Minus className="size-4" aria-hidden />
                 </button>
-                <span className="min-w-12 text-center text-sm font-semibold text-ink">
+                <span className="min-w-12 text-center text-base font-semibold text-ink">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   disabled={quantity >= maxOrderQty}
-                  onClick={() =>
-                    setQuantity((prev) => Math.min(maxOrderQty, prev + 1))
-                  }
+                  onClick={() => {
+                    if (quantity >= maxOrderQty) {
+                      showToast({
+                        title: "Batas stok tercapai",
+                        description:
+                          "Jumlah pembelian melebihi stok yang tersedia.",
+                        variant: "warning",
+                      });
+                      return;
+                    }
+                    setQuantity((prev) => Math.min(maxOrderQty, prev + 1));
+                  }}
                   aria-label="Tambah jumlah"
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-cream disabled:opacity-40"
+                  className="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-cream active:bg-beige/60 disabled:opacity-40"
                 >
                   <Plus className="size-4" aria-hidden />
                 </button>
@@ -337,22 +376,29 @@ export function ProductDetailClient({
             </div>
           )}
 
-          {/* Tombol Aksi */}
-          <div className="flex flex-col gap-3 pt-1 sm:flex-row">
+          {/* Tombol Aksi (Mobile-first: penuh 100%, tinggi nyaman disentuh) */}
+          <div className="flex flex-col gap-3.5 pt-2 sm:flex-row">
             <Button
               variant="primary"
               size="lg"
-              disabled={!canAddToCart || addToCartMutation.isPending}
+              disabled={!isProductAvailable || addToCartMutation.isPending}
               onClick={handleAddToCart}
-              className="flex-1"
+              className="min-h-[52px] w-full px-6 py-3.5 text-base font-semibold active:scale-[0.99] sm:flex-1 sm:text-sm"
             >
-              <ShoppingBag className="size-4" aria-hidden />
-              {addToCartMutation.isPending
-                ? "Menambahkan..."
-                : availableStock === 0
-                  ? "Stok Habis"
-                  : "Tambah ke Keranjang"}
+              {addToCartMutation.isPending ? (
+                <Loader2 className="size-5 animate-spin sm:size-4" aria-hidden />
+              ) : (
+                <ShoppingBag className="size-5 sm:size-4" aria-hidden />
+              )}
+              <span>
+                {addToCartMutation.isPending
+                  ? "Menambahkan..."
+                  : isOutOfStock
+                    ? "Stok habis"
+                    : "Tambah ke Keranjang"}
+              </span>
             </Button>
+
             <a
               href={getWhatsappUrl(whatsappMessage)}
               target="_blank"
@@ -360,17 +406,18 @@ export function ProductDetailClient({
               className={buttonVariants({
                 variant: "outline",
                 size: "lg",
-                className: "flex-1 bg-white",
+                className:
+                  "min-h-[52px] w-full border-olive/45 bg-white px-6 py-3.5 text-base font-semibold text-olive hover:border-olive hover:bg-olive/5 active:scale-[0.99] sm:flex-1 sm:text-sm",
               })}
             >
-              <MessageCircle className="size-4" aria-hidden />
-              Tanya via WhatsApp
+              <MessageCircle className="size-5 sm:size-4" aria-hidden />
+              <span>Tanya via WhatsApp</span>
             </a>
           </div>
 
           {/* Ringkasan Komposisi & Kemasan */}
-          <div className="grid gap-4 border-t border-line pt-6 sm:grid-cols-2">
-            <div className="rounded-2xl border border-line/80 bg-white/80 p-4">
+          <div className="grid gap-3.5 border-t border-line pt-6 sm:grid-cols-2 sm:gap-4">
+            <div className="rounded-2xl border border-line/80 bg-white/85 p-4">
               <p className="text-xs font-semibold tracking-wider text-leaf uppercase">
                 Komposisi
               </p>
@@ -378,14 +425,13 @@ export function ProductDetailClient({
                 {product.composition}
               </p>
             </div>
-            <div className="rounded-2xl border border-line/80 bg-white/80 p-4">
+            <div className="rounded-2xl border border-line/80 bg-white/85 p-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-leaf uppercase">
                 <Package className="size-3.5" aria-hidden />
                 Informasi Kemasan
               </p>
               <p className="mt-1.5 text-sm font-medium text-ink">
-                {product.packaging.type} · Isi bersih{" "}
-                {selectedVariant?.label ?? product.packaging.netContent}
+                {product.packaging.type} · Isi bersih {sizeLabel}
               </p>
             </div>
           </div>
@@ -404,7 +450,7 @@ export function ProductDetailClient({
           )}
 
           {product.highlights.length > 0 && (
-            <ul className="space-y-2 border-t border-line pt-5">
+            <ul className="space-y-2.5 border-t border-line pt-5">
               {product.highlights.map((highlight) => (
                 <li
                   key={highlight}
@@ -422,8 +468,8 @@ export function ProductDetailClient({
       </div>
 
       {/* Deskripsi & Nilai Gizi */}
-      <section className="grid gap-8 border-t border-line pt-12 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7">
+      <section className="grid gap-8 border-t border-line pt-10 sm:pt-12 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <h2 className="text-2xl font-semibold text-olive">
             Deskripsi Produk
           </h2>
@@ -435,8 +481,8 @@ export function ProductDetailClient({
         </div>
 
         {!product.isPlaceholder && (
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-line bg-white p-6">
+          <div className="min-w-0 lg:col-span-5">
+            <div className="rounded-3xl border border-line bg-white p-5 sm:p-6">
               <h2 className="text-lg font-semibold text-olive">
                 Informasi Nilai Gizi
               </h2>
@@ -449,7 +495,7 @@ export function ProductDetailClient({
                 {NUTRITION_FACTS.rows.map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between py-2.5"
+                    className="flex items-center justify-between gap-2 py-2.5"
                   >
                     <dt className="text-ink-muted">{row.label}</dt>
                     <dd className="font-medium text-ink">
@@ -472,7 +518,7 @@ export function ProductDetailClient({
         )}
       </section>
 
-      {/* Ulasan Pembeli Terverifikasi (hanya untuk produk nyata di Supabase) */}
+      {/* Ulasan Pembeli Terverifikasi */}
       {liveProduct && <ProductReviewsSection productId={liveProduct.id} />}
     </div>
   );

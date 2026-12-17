@@ -1,12 +1,13 @@
 "use client";
 
-import { UserPlus } from "lucide-react";
+import { AlertCircle, Loader2, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { ROUTES } from "@/constants/routes";
+import { mapAuthErrorMessage } from "@/features/auth/utils/auth-error-messages";
 import { useRegisterMutation } from "@/hooks/mutations/use-auth-mutations";
 import { registerSchema } from "@/lib/validations/auth";
 
@@ -25,6 +26,10 @@ export function RegisterForm() {
     null,
   );
 
+  const clearError = () => {
+    if (formError) setFormError(null);
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError(null);
@@ -33,13 +38,13 @@ export function RegisterForm() {
     const parsed = registerSchema.safeParse({
       fullName,
       phone,
-      email,
+      email: email.trim(),
       password,
       confirmPassword,
     });
 
     if (!parsed.success) {
-      setFormError(parsed.error.issues[0]?.message ?? "Data tidak valid.");
+      setFormError(parsed.error.issues[0]?.message ?? "Periksa kembali data pendaftaran.");
       return;
     }
 
@@ -47,7 +52,7 @@ export function RegisterForm() {
       onSuccess: (result) => {
         if (result.requiresEmailConfirmation) {
           setConfirmationMessage(
-            "Pendaftaran berhasil! Silakan periksa kotak masuk email Anda untuk memverifikasi akun sebelum masuk.",
+            "Pendaftaran berhasil! Silakan periksa kotak masuk email kamu untuk memverifikasi akun sebelum masuk.",
           );
           return;
         }
@@ -61,7 +66,7 @@ export function RegisterForm() {
         router.refresh();
       },
       onError: (error) => {
-        setFormError(error.message);
+        setFormError(mapAuthErrorMessage(error, "register"));
       },
     });
   };
@@ -75,13 +80,14 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
       {formError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700"
+          className="flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs leading-relaxed text-red-700 sm:text-sm"
         >
-          {formError}
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{formError}</span>
         </div>
       )}
 
@@ -92,9 +98,12 @@ export function RegisterForm() {
           autoComplete="name"
           required
           value={fullName}
-          onChange={(event) => setFullName(event.target.value)}
+          onChange={(event) => {
+            setFullName(event.target.value);
+            clearError();
+          }}
           placeholder="Masukkan nama lengkap"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
@@ -106,10 +115,14 @@ export function RegisterForm() {
         <input
           type="tel"
           autoComplete="tel"
+          inputMode="tel"
           value={phone}
-          onChange={(event) => setPhone(event.target.value)}
+          onChange={(event) => {
+            setPhone(event.target.value);
+            clearError();
+          }}
           placeholder="Contoh: 081234567890"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
@@ -118,11 +131,15 @@ export function RegisterForm() {
         <input
           type="email"
           autoComplete="email"
+          inputMode="email"
           required
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            clearError();
+          }}
           placeholder="nama@email.com"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
@@ -133,9 +150,12 @@ export function RegisterForm() {
           autoComplete="new-password"
           required
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            clearError();
+          }}
           placeholder="Minimal 8 karakter"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
@@ -146,9 +166,12 @@ export function RegisterForm() {
           autoComplete="new-password"
           required
           value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
+          onChange={(event) => {
+            setConfirmPassword(event.target.value);
+            clearError();
+          }}
           placeholder="Ulangi kata sandi"
-          className="h-11 w-full rounded-xl border border-line bg-cream/50 px-4 text-sm text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none"
+          className="h-12 w-full rounded-xl border border-line bg-cream/50 px-4 text-base text-ink placeholder:text-ink-muted/70 focus:border-olive focus:bg-white focus:outline-none sm:h-11 sm:text-sm"
         />
       </label>
 
@@ -157,10 +180,16 @@ export function RegisterForm() {
         variant="primary"
         size="lg"
         disabled={registerMutation.isPending}
-        className="w-full"
+        className="min-h-[50px] w-full text-base font-semibold sm:text-sm"
       >
-        <UserPlus className="size-4" aria-hidden />
-        {registerMutation.isPending ? "Mendaftarkan..." : "Daftar Akun"}
+        {registerMutation.isPending ? (
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+        ) : (
+          <UserPlus className="size-4" aria-hidden />
+        )}
+        <span>
+          {registerMutation.isPending ? "Mendaftarkan..." : "Daftar Akun"}
+        </span>
       </Button>
     </form>
   );

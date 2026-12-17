@@ -68,9 +68,6 @@ function ProfileForm({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold text-olive">Profil Saya</h2>
-        <span className="rounded-full bg-olive/10 px-3 py-1 text-xs font-semibold text-olive uppercase">
-          Role: {profile?.role ?? "customer"}
-        </span>
       </div>
 
       {formError && (
