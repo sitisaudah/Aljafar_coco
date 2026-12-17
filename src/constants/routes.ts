@@ -20,6 +20,15 @@ export const ROUTES = {
   resetPassword: "/reset-password",
   authCallback: "/auth/callback",
   admin: "/admin",
+  adminLogin: "/admin/login",
+  adminProducts: "/admin/products",
+  adminInventory: "/admin/inventory",
+  adminOrders: "/admin/orders",
+  adminPayments: "/admin/payments",
+  adminCustomers: "/admin/customers",
+  adminReviews: "/admin/reviews",
+  adminArticles: "/admin/articles",
+  adminReports: "/admin/reports",
 } as const;
 
 export interface NavItem {

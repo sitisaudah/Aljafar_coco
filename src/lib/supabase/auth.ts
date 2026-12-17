@@ -55,8 +55,11 @@ export async function requireAuth(nextPath?: string): Promise<AuthSession> {
  * Mewajibkan user memiliki role `admin` yang diverifikasi langsung di server
  * melalui tabel `profiles`.
  */
-export async function requireAdmin(): Promise<AuthSession> {
-  const session = await requireAuth(ROUTES.admin);
+export async function requireAdmin(nextPath = ROUTES.admin): Promise<AuthSession> {
+  const session = await getServerAuthSession();
+  if (!session) {
+    redirect(`${ROUTES.adminLogin}?next=${encodeURIComponent(nextPath)}`);
+  }
   if (session.profile?.role !== "admin") {
     redirect(ROUTES.account);
   }

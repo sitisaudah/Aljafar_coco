@@ -48,10 +48,13 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  // Proteksi area /admin: wajib login & role admin diverifikasi di server
-  if (pathname.startsWith(ROUTES.admin)) {
+  // Proteksi area /admin (kecuali /admin/login): wajib login & role admin diverifikasi di server
+  if (
+    pathname.startsWith(ROUTES.admin) &&
+    pathname !== ROUTES.adminLogin
+  ) {
     if (!user) {
-      const loginUrl = new URL(ROUTES.login, request.url);
+      const loginUrl = new URL(ROUTES.adminLogin, request.url);
       loginUrl.searchParams.set("next", pathname);
       return NextResponse.redirect(loginUrl);
     }

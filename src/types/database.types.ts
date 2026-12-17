@@ -763,6 +763,27 @@ export interface Database {
         };
         Returns: PaymentStatus;
       };
+      admin_adjust_stock: {
+        Args: {
+          p_variant_id: string;
+          p_new_stock: number;
+          p_change_type?: InventoryChangeType;
+          p_note?: string | null;
+        };
+        Returns: {
+          variant_id: string;
+          stock_before: number;
+          stock_after: number;
+        }[];
+      };
+      admin_verify_payment: {
+        Args: {
+          p_payment_id: string;
+          p_decision: string;
+          p_notes?: string | null;
+        };
+        Returns: PaymentStatus;
+      };
     };
     Enums: {
       user_role: UserRole;

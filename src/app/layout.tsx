@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Suspense } from "react";
 
-import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SITE_CONFIG } from "@/constants/site";
 
@@ -39,12 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-cream text-ink">
         <AppProviders>
           <Suspense
-            fallback={<div className="h-20 border-b border-line/80 bg-cream" />}
+            fallback={<div className="flex min-h-full flex-col bg-cream" />}
           >
-            <Navbar />
+            <SiteChrome>{children}</SiteChrome>
           </Suspense>
-          <div className="flex flex-1 flex-col">{children}</div>
-          <Footer />
         </AppProviders>
       </body>
     </html>

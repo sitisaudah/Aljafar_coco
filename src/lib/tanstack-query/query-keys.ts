@@ -40,4 +40,23 @@ export const queryKeys = {
     detail: (slug: string) =>
       [...queryKeys.articles.all, "detail", slug] as const,
   },
+  admin: {
+    all: ["admin"] as const,
+    dashboard: () => [...queryKeys.admin.all, "dashboard"] as const,
+    products: () => [...queryKeys.admin.all, "products"] as const,
+    categories: () => [...queryKeys.admin.all, "categories"] as const,
+    inventory: () => [...queryKeys.admin.all, "inventory"] as const,
+    inventoryLogs: () => [...queryKeys.admin.all, "inventory-logs"] as const,
+    orders: () => [...queryKeys.admin.all, "orders"] as const,
+    orderDetail: (id: string) =>
+      [...queryKeys.admin.all, "orders", id] as const,
+    payments: () => [...queryKeys.admin.all, "payments"] as const,
+    customers: () => [...queryKeys.admin.all, "customers"] as const,
+    customerOrders: (userId: string) =>
+      [...queryKeys.admin.all, "customers", userId, "orders"] as const,
+    reviews: () => [...queryKeys.admin.all, "reviews"] as const,
+    articles: () => [...queryKeys.admin.all, "articles"] as const,
+    reports: (from: string, to: string) =>
+      [...queryKeys.admin.all, "reports", from, to] as const,
+  },
 } as const;
