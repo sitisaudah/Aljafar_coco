@@ -25,7 +25,11 @@ export function useLoginMutation() {
   return useMutation({
     mutationFn: (input: LoginInput) => loginWithPassword(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.cart.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -36,7 +40,11 @@ export function useRegisterMutation() {
   return useMutation({
     mutationFn: (input: RegisterInput) => registerCustomer(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.cart.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -69,7 +77,11 @@ export function useResetPasswordMutation() {
   return useMutation({
     mutationFn: (input: ResetPasswordInput) => updateUserPassword(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.cart.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }
@@ -80,7 +92,11 @@ export function useUpdateProfileMutation() {
   return useMutation({
     mutationFn: (input: UpdateProfileInput) => updateOwnProfile(input),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.cart.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     },
   });
 }

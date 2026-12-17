@@ -44,6 +44,7 @@ export function useSaveAdminProductMutation() {
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: queryKeys.admin.products() }),
+        qc.invalidateQueries({ queryKey: queryKeys.admin.inventory() }),
         qc.invalidateQueries({ queryKey: queryKeys.admin.dashboard() }),
         qc.invalidateQueries({ queryKey: queryKeys.products.all }),
       ]);

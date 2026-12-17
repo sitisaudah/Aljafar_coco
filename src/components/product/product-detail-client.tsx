@@ -235,7 +235,7 @@ export function ProductDetailClient({
         <div className="space-y-6 lg:col-span-6">
           <div className="space-y-2">
             <p className="text-xs font-semibold tracking-[0.2em] text-leaf uppercase">
-              {getCategoryName(product.categorySlug)}
+              {product.categoryName ?? getCategoryName(product.categorySlug)}
             </p>
             <h1 className="text-3xl font-semibold tracking-tight text-olive sm:text-4xl">
               {product.name}

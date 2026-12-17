@@ -112,6 +112,7 @@ function mapProductRow(row: RawProductRow): Product {
     slug: row.slug,
     name: row.name,
     categorySlug: row.categories?.slug ?? "virgin-coconut-oil",
+    categoryName: row.categories?.name ?? "Virgin Coconut Oil",
     shortDescription: row.short_description,
     description:
       descriptionParagraphs.length > 0
@@ -254,6 +255,43 @@ export async function fetchProductDetailBySlug(
   }
 
   return mapProductRow(data as unknown as RawProductRow);
+}
+
+/** Mengambil produk unggulan aktif langsung dari Supabase (fallback ke produk aktif terbaru). */
+export async function fetchFeaturedProductsLive(limit = 3): Promise<Product[]> {
+  if (!isSupabaseConfigured) {
+    return PRODUCTS.filter((product) => product.isFeatured).slice(0, limit);
+  }
+
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select(
+      `
+      id,
+      slug,
+      name,
+      short_description,
+      description,
+      composition,
+      packaging_type,
+      is_featured,
+      created_at,
+      categories ( slug, name ),
+      product_variants ( id, label, volume_ml, price, stock, is_active ),
+      product_images ( storage_path, alt_text, sort_order, is_primary )
+    `,
+    )
+    .eq("is_active", true)
+    .order("is_featured", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return ((data ?? []) as unknown as RawProductRow[]).map(mapProductRow);
 }
 
 /** Helper untuk halaman statis / fallback saat prerender. */

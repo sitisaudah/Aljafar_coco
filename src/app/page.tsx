@@ -21,7 +21,7 @@ export default async function HomePage() {
     <main className="flex-1">
       <HeroSection />
       <BrandIntroSection />
-      <FeaturedProductsSection products={featuredProducts} />
+      <FeaturedProductsSection fallbackProducts={featuredProducts} />
       <AdvantagesSection />
       <VcoInfoSection />
       <ProductionProcessSection />

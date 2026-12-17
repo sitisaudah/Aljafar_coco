@@ -21,11 +21,35 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://aljafar-coco.vercel.app",
+  ),
   title: {
     default: `${SITE_CONFIG.name} - ${SITE_CONFIG.tagline}`,
     template: `%s | ${SITE_CONFIG.name}`,
   },
   description: SITE_CONFIG.description,
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: SITE_CONFIG.name,
+    title: `${SITE_CONFIG.name} - ${SITE_CONFIG.tagline}`,
+    description: SITE_CONFIG.description,
+    images: [
+      {
+        url: "/images/hero/hero-vco.jpg",
+        width: 1344,
+        height: 756,
+        alt: "Aljafar Coco Virgin Coconut Oil",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_CONFIG.name} - ${SITE_CONFIG.tagline}`,
+    description: SITE_CONFIG.description,
+    images: ["/images/hero/hero-vco.jpg"],
+  },
   icons: { icon: "/favicon.ico" },
 };
 

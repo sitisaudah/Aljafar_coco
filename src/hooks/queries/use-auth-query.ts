@@ -28,7 +28,11 @@ export function useAuthQuery() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(() => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+      void Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.auth.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.cart.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.orders.all }),
+      ]);
     });
 
     return () => {

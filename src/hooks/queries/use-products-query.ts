@@ -4,6 +4,7 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 
 import { fetchCategories } from "@/features/categories/services/category-service";
 import {
+  fetchFeaturedProductsLive,
   fetchProductDetailBySlug,
   fetchProductsCatalog,
   type CatalogQueryParams,
@@ -37,6 +38,13 @@ export function useProductsCatalogQuery(params: CatalogQueryParams) {
 
 export function useProductDetailQuery(slug: string) {
   return useQuery(productDetailQueryOptions(slug));
+}
+
+export function useFeaturedProductsQuery(limit = 3) {
+  return useQuery({
+    queryKey: [...queryKeys.products.all, "featured", limit] as const,
+    queryFn: () => fetchFeaturedProductsLive(limit),
+  });
 }
 
 export function useCategoriesQuery() {
